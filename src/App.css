@@ -6133,3 +6133,193 @@ input[type=number] {
     white-space: normal;
   }
 }
+/* NutriAI Mobile & Tablet UI Polish */
+
+@media (max-width: 1100px) {
+
+  /* Center brand with balanced side columns */
+  .navbar-container {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    gap: 10px;
+  }
+
+  .navbar-header {
+    background: var(--bg-main);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .navbar-header .brand-logo {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .navbar-header .brand-text-group {
+    align-items: flex-start;
+  }
+
+  .navbar-right-cluster {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: center;
+  }
+
+  .theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+
+  .desktop-nav .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    height: 100%;
+    line-height: 1.3;
+  }
+
+  .desktop-nav .nav-sparkle {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+
+  /* Compact centered branding */
+  .navbar-header .logo-icon-wrapper {
+    width: 36px;
+    height: 36px;
+  }
+
+  .navbar-header .brand-title {
+    font-size: 1.2rem;
+  }
+
+  .navbar-header .brand-tagline {
+    font-size: 0.60rem;
+  }
+
+  /* Reduce unnecessary card spacing */
+  .planner-form-section {
+    padding: 1.5rem 12px;
+  }
+
+  .planner-card-panel {
+    padding: 14px;
+    gap: 18px;
+  }
+
+  .planner-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .form-input-card {
+    padding: 14px;
+    min-width: 0;
+    gap: 18px;
+  }
+
+  .panel-main-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .panel-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  /* Age & Weight alignment */
+  .age-weight-inputs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .age-weight-inputs-grid .field-label {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .age-weight-inputs-grid .field-hint {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .age-weight-inputs-grid .manual-input-box {
+    margin-top: auto;
+  }
+
+  .single-field-wrap,
+  .styled-manual-input {
+    min-width: 0;
+  }
+
+  /* Activity cards */
+  .activity-options-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activity-pill-btn {
+    height: 100%;
+    padding: 12px 10px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Dietary & allergy labels */
+  .preferences-dual-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .preferences-dual-grid .field-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .allergy-label-row {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* Allergy chips */
+  .allergy-pills-cluster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .allergy-toggle-chip {
+    min-width: 0;
+    justify-content: center;
+    padding: 10px 6px;
+    font-size: 0.76rem;
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* Compact Generate button */
+  .btn-generate-ai-plan {
+    width: 100%;
+    padding: 14px 12px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    border-radius: 16px;
+  }
+
+  .btn-generate-ai-plan svg {
+    flex-shrink: 0;
+  }
+}
