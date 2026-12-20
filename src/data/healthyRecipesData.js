@@ -113,7 +113,7 @@ export const healthyRecipesData = [
     fat: 18,
     fiber: 8,
     prepTime: '22 mins',
-    image: 'https://images.unsplash.com/photo-1546069901-d703e7c8ec17?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1764674963000-0d113663bc0d?auto=format&fit=crop&w=800&q=80',
     description: 'Golden pan-seared organic firm tofu tossed with toasted sesame seeds, shelled edamame, shredded purple cabbage, and tamari.',
     tags: ['Plant Protein', 'Iron & Calcium', 'Low Sodium'],
     keyIngredients: ['Firm tofu', 'Shelled edamame', 'Purple cabbage', 'Sesame oil', 'Brown rice']

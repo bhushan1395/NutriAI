@@ -30,7 +30,7 @@ export default function DailyTipsPage() {
   };
 
   const handleCopy = (tip) => {
-    const text = `NutriSmart AI Daily Tip: ${tip.title}\n${tip.text}\nAction Step: ${tip.actionableStep}`;
+    const text = `NutriAI Daily Tip: ${tip.title}\n${tip.text}\nAction Step: ${tip.actionableStep}`;
     navigator.clipboard.writeText(text);
     setCopiedId(tip.id);
     setTimeout(() => setCopiedId(null), 2000);

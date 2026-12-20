@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import SharedMealPlan from './components/SharedMealPlan';
 import HeroBanner from './components/HeroBanner';
 import DailyTipCard from './components/DailyTipCard';
 import HealthyRecipesShowcase from './components/HealthyRecipesShowcase';
@@ -10,9 +11,35 @@ import NutritionToolsPage from './components/NutritionToolsPage';
 import NutritionGuide from './components/NutritionGuide';
 import Footer from './components/Footer';
 import './App.css';
-
 export default function App() {
-  const [activeTab, setActiveTab] = useState('home');
+  const [sharedHash, setSharedHash] = useState(
+  window.location.hash
+);
+
+const [activeTab, setActiveTab] = useState(
+  window.location.hash.startsWith('#plan=')
+    ? 'shared'
+    : 'home'
+);
+  useEffect(() => {
+  const handleHashChange = () => {
+    const hash = window.location.hash;
+    setSharedHash(hash);
+
+    if (hash.startsWith('#plan=')) {
+      setActiveTab('shared');
+    }
+  };
+
+  window.addEventListener('hashchange', handleHashChange);
+
+  return () => {
+    window.removeEventListener(
+      'hashchange',
+      handleHashChange
+    );
+  };
+}, []);
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('nutrismart_theme') || 'light';
   });
@@ -37,6 +64,9 @@ export default function App() {
       />
 
       <main className="main-content-flow">
+        {activeTab === 'shared' && (
+  <SharedMealPlan hash={sharedHash} />
+)}
         {activeTab === 'home' && (
           <>
             {/* 1st Page: Welcome Banner and Introduction */}
@@ -60,14 +90,16 @@ export default function App() {
           <HealthyRecipesPage />
         )}
 
-        {activeTab === 'planner' && (
-          /* 4th Page: AI Personalised Meal Planner */
-          <MealPlannerPage />
-        )}
+{activeTab === 'planner' && (
+  <MealPlannerPage demoMode={import.meta.env.PROD} />
+)}
 
         {activeTab === 'tools' && (
           /* 5th Page: Nutrition Tools (BMI, Calories, 4 Macro Boxes) */
-          <NutritionToolsPage onSelectTab={setActiveTab} />
+          <NutritionToolsPage
+  onSelectTab={setActiveTab}
+  demoMode={import.meta.env.PROD}
+/>
         )}
 
         {activeTab === 'guide' && (

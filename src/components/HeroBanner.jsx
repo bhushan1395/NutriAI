@@ -11,7 +11,7 @@ export default function HeroBanner({ onSelectTab }) {
           <div className="hero-text-content">
             <div className="welcome-pill-badge">
               <Sparkles size={14} className="welcome-badge-icon" />
-              <span>Welcome to NutriSmart AI</span>
+              <span>Welcome to NutriAI</span>
             </div>
 
             <h1 className="welcome-main-title">
@@ -20,7 +20,7 @@ export default function HeroBanner({ onSelectTab }) {
             </h1>
 
             <p className="welcome-intro-text">
-              NutriSmart AI is your intelligent guide to personalized nutrition and wellness. 
+              NutriAI is your intelligent guide to personalized nutrition and wellness. 
               We believe eating well shouldn't be complicated. By combining evidence-based nutrition 
               principles with modern smart planning, we help you discover nourishing whole-food meals, 
               stay inspired with daily health tips, and build sustainable eating habits that fuel your everyday energy.

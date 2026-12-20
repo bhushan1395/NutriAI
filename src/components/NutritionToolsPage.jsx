@@ -17,7 +17,10 @@ import {
   Layers
 } from 'lucide-react';
 
-export default function NutritionToolsPage({ onSelectTab }) {
+export default function NutritionToolsPage({
+  onSelectTab,
+  demoMode = false
+}) {
   // Input Units
   const [unitSystem, setUnitSystem] = useState('metric'); // 'metric' or 'imperial'
 
@@ -80,6 +83,29 @@ export default function NutritionToolsPage({ onSelectTab }) {
   const heightMeters = currentHeightCm / 100;
   const bmiValue = heightMeters > 0 ? (currentWeightKg / (heightMeters * heightMeters)) : 22.0;
   const roundedBmi = parseFloat(bmiValue.toFixed(1));
+  const publicWeight = unitSystem === 'metric'
+  ? Number(weightKg)
+  : Number(weightLbs) / 2.20462;
+
+const publicHeight = unitSystem === 'metric'
+  ? Number(heightCm)
+  : Number(heightFt) * 30.48 + Number(heightIn) * 2.54;
+
+const validPublicBmi =
+  Number.isInteger(Number(age)) &&
+  Number(age) >= 18 &&
+  Number(age) <= 99 &&
+  publicWeight >= 35 &&
+  publicWeight <= 200 &&
+  publicHeight >= 100 &&
+  publicHeight <= 250;
+
+const publicBmi = validPublicBmi
+  ? (
+      publicWeight /
+      Math.pow(publicHeight / 100, 2)
+    ).toFixed(1)
+  : '—';
 
   let bmiCategory = {
     label: 'Normal / Healthy Weight',
@@ -198,7 +224,7 @@ export default function NutritionToolsPage({ onSelectTab }) {
 
   // Copy results summary
   const handleCopySummary = () => {
-    const text = `📊 NutriSmart AI Nutrition Assessment
+    const text = `📊 NutriAI Nutrition Assessment
 • Age: ${currentAge} | Sex: ${gender} | Weight: ${Math.round(currentWeightKg)}kg | Height: ${Math.round(currentHeightCm)}cm
 • BMI: ${roundedBmi} (${bmiCategory.label})
 • BMR: ${bmr} kcal | TDEE: ${tdee} kcal
@@ -214,7 +240,9 @@ export default function NutritionToolsPage({ onSelectTab }) {
   };
 
   return (
-    <div className="nutrition-tools-page">
+    <div className={`nutrition-tools-page ${
+  demoMode ? 'public-tools-demo' : ''
+}`}>
       {/* =========================================================
           HERO BANNER
           ========================================================= */}
@@ -568,8 +596,16 @@ export default function NutritionToolsPage({ onSelectTab }) {
             <div className="bmi-content-layout">
               {/* Left Score Display */}
               <div className="bmi-score-display">
-                <span className="bmi-number">{roundedBmi}</span>
+                <span className="bmi-number">
+  {demoMode ? publicBmi : roundedBmi}
+</span>
                 <span className="bmi-unit">kg/m²</span>
+                {demoMode && (
+  <p className="input-note">
+    Educational adult BMI estimate only.
+    Not a medical diagnosis or dietary recommendation.
+  </p>
+)}
               </div>
 
               {/* Right Gauge & Explanation */}

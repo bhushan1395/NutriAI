@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import LegalModal from './LegalModal';
 import { Leaf, Sparkles, Shield, Award } from 'lucide-react';
 
 const currentYear = new Date().getFullYear();
 
 export default function Footer({ onSelectTab }) {
+  const [legalType, setLegalType] = useState(null);
   const handleNav = (tab) => {
     if (onSelectTab) {
       onSelectTab(tab);
@@ -23,8 +25,8 @@ export default function Footer({ onSelectTab }) {
             </div>
             <div className="brand-text-group">
               <span className="brand-title">
-                NutriSmart <span className="brand-highlight">AI</span>
-              </span>
+  Nutri<span className="brand-highlight">AI</span>
+</span>
               <span className="brand-tagline">Personalized Nutrition Planner</span>
             </div>
           </div>
@@ -44,14 +46,14 @@ export default function Footer({ onSelectTab }) {
         {/* Disclaimer Note */}
         <div className="footer-disclaimer-box">
           <p className="disclaimer-text">
-            <strong>Medical Disclaimer:</strong> NutriSmart AI provides nutritional recommendations and healthy eating guidance for wellness and educational purposes. It is not intended as medical advice, clinical diagnosis, or disease treatment. Always consult a licensed healthcare practitioner or registered dietitian for specific personal dietary needs.
+            <strong>Medical Disclaimer:</strong> NutriAI provides nutritional recommendations and healthy eating guidance for wellness and educational purposes. It is not intended as medical advice, clinical diagnosis, or disease treatment. Always consult a licensed healthcare practitioner or registered dietitian for specific personal dietary needs.
           </p>
         </div>
 
         {/* Bottom Bar */}
         <div className="footer-bottom-bar">
           <p className="footer-copyright">
-            © {currentYear} NutriSmart AI – Personalized Nutrition Planner. All rights reserved.
+            © {currentYear} NutriAI – Personalized Nutrition Planner. All rights reserved.
           </p>
           <div className="footer-bottom-links">
             <button type="button" className="footer-text-btn" onClick={() => handleNav('home')}>
@@ -78,12 +80,32 @@ export default function Footer({ onSelectTab }) {
               Nutrition Guide
             </button>
             <span>•</span>
-            <span>Privacy Policy</span>
-            <span>•</span>
-            <span>Terms of Service</span>
+            <button
+  type="button"
+  className="footer-text-btn"
+  onClick={() => setLegalType('privacy')}
+>
+  Privacy Policy
+</button>
+
+<span>•</span>
+
+<button
+  type="button"
+  className="footer-text-btn"
+  onClick={() => setLegalType('terms')}
+>
+  Terms of Service
+</button>
           </div>
         </div>
       </div>
+      {legalType && (
+  <LegalModal
+    type={legalType}
+    onClose={() => setLegalType(null)}
+  />
+)}
     </footer>
   );
 }

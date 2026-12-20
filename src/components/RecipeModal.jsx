@@ -113,7 +113,7 @@ export default function RecipeModal({ recipe, onClose, onToggleSave, isSaved, on
           <div className="ai-nutrition-callout">
             <div className="callout-header">
               <Sparkles size={16} className="text-emerald" />
-              <strong>NutriSmart AI Dietitian Note:</strong>
+              <strong>NutriAI Dietitian Note:</strong>
             </div>
             <p className="callout-body">
               This recipe supplies an optimal amino acid profile with high bioavailability. 

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import SharePlanModal from './SharePlanModal';
 import {
   Sparkles,
   Flame,
@@ -25,37 +26,109 @@ import {
   dietaryPreferences,
   activityLevels,
   generatePersonalizedPlan,
+  filterCandidateMeals,
   getAlternateMeal,
   generateSmartGroceryList
 } from '../data/mealPlannerData';
 
-export default function MealPlannerPage() {
+// Public demo themes rank existing recipes, without prescribing intake or
+// setting a personalized calorie deficit, surplus, or therapeutic diet.
+const recipeThemes = {
+  weight_loss: {
+    title: 'Weight Management',
+    description: 'Explore fiber-rich recipe ideas.',
+    resultLabel: 'Fiber-Focused Meal Ideas'
+  },
+  muscle_gain: {
+    title: 'Muscle Growth & Hypertrophy',
+    description: 'Explore protein-rich recipe ideas.',
+    resultLabel: 'Protein-Focused Meal Ideas'
+  },
+  maintenance: {
+    title: 'Balanced Vitality & Health',
+    description: 'Explore varied and balanced meal ideas.',
+    resultLabel: 'Balanced Meal Ideas'
+  },
+  heart_healthy: {
+    title: 'Heart Health & Longevity',
+    description: 'Explore Mediterranean-style recipe ideas.',
+    resultLabel: 'Mediterranean-Style Meal Ideas'
+  }
+};
+
+function recipeThemeScore(meal, theme) {
+  if (theme === 'weight_loss') return Number(meal.fiber) || 0;
+  if (theme === 'muscle_gain') return Number(meal.protein) || 0;
+  if (theme === 'heart_healthy') {
+    const ingredients = (meal.ingredients || []).join(' ').toLowerCase();
+    const matches = [
+      /olive oil/, /chickpea|lentil|cannellini|beans/,
+      /salmon|tuna/, /walnut|almond/, /spinach|kale|arugula/,
+      /tomato|cucumber|bell pepper/, /quinoa|oats|whole grain/
+    ];
+    return matches.reduce((score, pattern) => score + Number(pattern.test(ingredients)), 0);
+  }
+  return 0;
+}
+
+function applyRecipeTheme(plan, theme) {
+  if (!plan) return null;
+  const profile = plan.meta.userProfile;
+  const selectedTheme = recipeThemes[theme] ? theme : 'maintenance';
+
+  const pools = Object.fromEntries(
+    ['breakfast', 'lunch', 'snack', 'dinner'].map((mealType) => [
+      mealType,
+      filterCandidateMeals(mealType, profile.dietPreference, profile.allergies)
+        .slice()
+        .sort((a, b) => recipeThemeScore(b, selectedTheme) - recipeThemeScore(a, selectedTheme))
+    ])
+  );
+
+  const days = selectedTheme === 'maintenance' ? plan.days : plan.days.map((day, index) => {
+    const meals = Object.fromEntries(
+      Object.entries(day.meals).map(([mealType, original]) => {
+        const pool = pools[mealType];
+        const recipe = pool?.length ? pool[index % pool.length] : original;
+        return [mealType, { ...recipe, timeLabel: original.timeLabel }];
+      })
+    );
+    const allMeals = Object.values(meals);
+    const dayTotals = Object.fromEntries(
+      ['calories', 'protein', 'carbs', 'fat', 'fiber'].map((key) => [
+        key, allMeals.reduce((sum, meal) => sum + (Number(meal[key]) || 0), 0)
+      ])
+    );
+    return { ...day, meals, dayTotals };
+  });
+
+  return {
+    ...plan,
+    days,
+    meta: {
+      ...plan.meta,
+      userProfile: { ...profile, recipeTheme: selectedTheme }
+    }
+  };
+}
+
+export default function MealPlannerPage({ demoMode = false }) {
   // Form State
   const [age, setAge] = useState('28');
   const [gender, setGender] = useState('female');
   const [weight, setWeight] = useState('65');
   const [height, setHeight] = useState('168');
   const [activityLevel, setActivityLevel] = useState('moderate');
-  const [selectedGoal, setSelectedGoal] = useState('weight_loss');
+  const [selectedGoal, setSelectedGoal] = useState('maintenance');
   const [dietPreference, setDietPreference] = useState('omnivore');
-  const [selectedAllergies, setSelectedAllergies] = useState(['dairy']); // default allergy example for clarity
+  const [selectedAllergies, setSelectedAllergies] = useState([]); // default allergy example for clarity
   const [planDuration, setPlanDuration] = useState('weekly'); // 'daily' or 'weekly'
 
   // Generator State
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const [generationStep, setGenerationStep] = useState(0);
-  const [generatedPlan, setGeneratedPlan] = useState(() =>
-    generatePersonalizedPlan({
-      age: 28,
-      gender: 'female',
-      weight: 65,
-      activityLevel: 'moderate',
-      goal: 'weight_loss',
-      dietPreference: 'omnivore',
-      allergies: ['dairy'],
-      planDuration: 'weekly'
-    })
-  );
+  const [generatedPlan, setGeneratedPlan] = useState(null);
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [expandedMealId, setExpandedMealId] = useState(null);
   const [showGroceryList, setShowGroceryList] = useState(false);
@@ -77,7 +150,23 @@ export default function MealPlannerPage() {
 
   // Generate Plan with AI simulation steps
   const handleGenerate = (e) => {
+    if (demoMode && dietPreference === 'low_carb') {
+  setGeneratedPlan(null);
+  alert(
+    'Restrictive diet recommendations are unavailable in this demo.'
+  );
+  return;
+}
     if (e) e.preventDefault();
+    if (selectedAllergies.length > 0) {
+  setGeneratedPlan(null);
+
+  alert(
+    'Allergy-specific recommendations are unavailable until ingredient data has been verified.'
+  );
+
+  return;
+}
     const userAge = Number(age);
 const userHeight = Number(height);
 const userWeight = Number(weight);
@@ -119,16 +208,17 @@ if (!Number.isFinite(userWeight) ||
         setGenerationStep(current);
       } else {
         clearInterval(interval);
-        const newPlan = generatePersonalizedPlan({
+        const basePlan = generatePersonalizedPlan({
           age: Number(age) || 28,
           gender,
           weight: Number(weight) || 65,
           activityLevel,
-          goal: selectedGoal,
+          goal: demoMode ? 'maintenance' : selectedGoal,
           dietPreference,
           allergies: selectedAllergies,
           planDuration
         });
+        const newPlan = demoMode ? applyRecipeTheme(basePlan, selectedGoal) : basePlan;
         setGeneratedPlan(newPlan);
         if (!newPlan) {
           setIsGenerating(false);
@@ -204,14 +294,15 @@ if (!Number.isFinite(userWeight) ||
       [itemName]: !prev[itemName]
     }));
   };
-
+  const resultDuration =
+  generatedPlan?.meta?.userProfile?.planDuration;
   // Copy grocery list
   const handleCopyGroceryList = () => {
     if (!generatedPlan) return;
     const groceryData = generateSmartGroceryList(
-      planDuration === 'daily' ? [generatedPlan.days[selectedDayIndex]] : generatedPlan.days
-    );
-    let text = `🛒 NutriSmart AI Shopping List (${planDuration === 'daily' ? generatedPlan.days[selectedDayIndex].day : '7-Day Plan'})\n\n`;
+  generatedPlan.days
+);
+    let text = `🛒 NutriAI Shopping List (${resultDuration === 'daily' ? generatedPlan.days[0].day : '7-Day Plan'})\n\n`;
     Object.entries(groceryData).forEach(([category, items]) => {
       text += `--- ${category} ---\n`;
       items.forEach((item) => {
@@ -228,11 +319,21 @@ if (!Number.isFinite(userWeight) ||
   const activeDay = generatedPlan?.days[selectedDayIndex] || generatedPlan?.days[0];
   const targets = generatedPlan?.meta?.targets;
   const groceryCategories = generatedPlan
-    ? generateSmartGroceryList(planDuration === 'daily' ? [activeDay] : generatedPlan.days)
-    : {};
+  ? generateSmartGroceryList(generatedPlan.days)
+  : {};
 
   return (
-    <div className="meal-planner-view-page">
+    <div
+  className={`meal-planner-view-page ${
+    demoMode ? 'public-demo' : ''
+  }`}
+>
+      {showShareModal && generatedPlan && (
+  <SharePlanModal
+    plan={generatedPlan}
+    onClose={() => setShowShareModal(false)}
+  />
+)}
       {/* =========================================================
           HERO BANNER
           ========================================================= */}
@@ -428,23 +529,26 @@ if (!Number.isFinite(userWeight) ||
                     </label>
                     <div className="goal-cards-stack">
                       {nutritionGoals.map((g) => (
-                        <div
+                        <button
                           key={g.id}
+                          type="button"
+                          aria-pressed={selectedGoal === g.id}
                           className={`goal-selectable-card ${selectedGoal === g.id ? 'active' : ''}`}
                           onClick={() => setSelectedGoal(g.id)}
                         >
                           <div className="goal-card-icon-area">{g.icon}</div>
                           <div className="goal-card-text">
                             <div className="goal-title-line">
-                              <span className="goal-name">{g.title}</span>
-                              <span className="goal-badge">{g.badge}</span>
+                              <span className="goal-name">{recipeThemes[g.id]?.title || g.title}</span>
                             </div>
-                            <p className="goal-explanation">{g.desc}</p>
+                            <p className="goal-explanation">
+                              {recipeThemes[g.id]?.description}
+                            </p>
                           </div>
                           <div className="goal-check-circle">
                             {selectedGoal === g.id && <Check size={14} className="text-white" />}
                           </div>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -494,15 +598,24 @@ if (!Number.isFinite(userWeight) ||
                   <div className="dietary-cards-row">
                     {dietaryPreferences.map((diet) => (
                       <button
-                        key={diet.id}
-                        type="button"
-                        className={`diet-preference-card ${dietPreference === diet.id ? 'active' : ''}`}
-                        onClick={() => setDietPreference(diet.id)}
-                      >
-                        <span className="diet-icon">{diet.icon}</span>
-                        <span className="diet-title">{diet.label}</span>
-                        <span className="diet-desc">{diet.desc}</span>
-                      </button>
+  key={diet.id}
+  type="button"
+  disabled={diet.id === 'low_carb'}
+  className={`diet-preference-card
+    ${dietPreference === diet.id ? 'active' : ''}
+    ${diet.id === 'low_carb' ? 'diet-disabled' : ''}`}
+  onClick={() => setDietPreference(diet.id)}
+>
+  <span className="diet-icon">{diet.icon}</span>
+
+  <span className="diet-title">{diet.label}</span>
+
+  <span className="diet-desc">
+    {diet.id === 'low_carb'
+      ? 'Currently unavailable in this demo'
+      : diet.desc}
+  </span>
+</button>
                     ))}
                   </div>
                 </div>
@@ -512,7 +625,7 @@ if (!Number.isFinite(userWeight) ||
                   <div className="allergy-label-row">
                     <label className="field-label">
                       <span>Food Allergies & Intolerances</span>
-                      <span className="field-hint">Multi-select ingredients to strictly exclude</span>
+                      <span className="field-hint">Allergy support pending verification</span>
                     </label>
                     {selectedAllergies.length > 0 && (
                       <button
@@ -552,8 +665,9 @@ if (!Number.isFinite(userWeight) ||
                     <div className="allergy-notice-box">
                       <ShieldCheck size={16} className="text-emerald shrink-0" />
                       <span>
-                        AI will strictly filter recipes containing: <strong>{selectedAllergies.map((a) => commonAllergies.find((c) => c.id === a)?.label).join(', ')}</strong>.
-                      </span>
+  Allergy-specific meal plans are temporarily
+  unavailable pending ingredient verification.
+</span>
                     </div>
                   ) : (
                     <div className="allergy-notice-box neutral">
@@ -613,8 +727,10 @@ if (!Number.isFinite(userWeight) ||
                     <Sparkles size={14} className="text-emerald" />
                     <span>Personalized Result for Age {generatedPlan.meta.userProfile.age}</span>
                   </div>
-                  <h2 className="overview-main-heading">{targets?.goalTitle}</h2>
-                  <p className="overview-goal-summary">{targets?.goalSummary}</p>
+                  <h2 className="overview-main-heading">{demoMode ? (recipeThemes[generatedPlan.meta.userProfile.recipeTheme]?.resultLabel || 'Your Curated Meal Ideas') : targets?.goalTitle}</h2>
+                  <p className="overview-goal-summary">{demoMode
+  ? 'Explore recipe ideas based on your selected theme, dietary preferences and schedule. These are general recipe ideas, not personalized calorie targets or medical nutrition advice.'
+  : targets?.goalSummary}</p>
                 </div>
 
                 <div className="overview-action-buttons">
@@ -635,6 +751,14 @@ if (!Number.isFinite(userWeight) ||
                     <Printer size={16} />
                     <span>Print Plan</span>
                   </button>
+                  <button
+  type="button"
+  className="btn-secondary-action"
+  onClick={() => setShowShareModal(true)}
+>
+  <Share2 size={16} />
+  <span>Share Plan</span>
+</button>
                   <button
                     type="button"
                     className="btn-primary-action-accent"
@@ -722,7 +846,11 @@ if (!Number.isFinite(userWeight) ||
                   </span>
                 )}
                 <span className="active-pill">
-                  <strong>Duration:</strong> {planDuration === 'daily' ? '1 Day Detailed Focus' : '7-Day Full Weekly Cycle'}
+                  <strong>Duration:</strong> {
+  resultDuration === 'daily'
+    ? '1 Day Detailed Focus'
+    : '7-Day Full Weekly Cycle'
+}
                 </span>
               </div>
             </div>
@@ -735,7 +863,7 @@ if (!Number.isFinite(userWeight) ||
                     <ShoppingBag size={20} className="text-emerald" />
                     <div>
                       <h3 className="grocery-heading">
-                        Aggregated Grocery Shopping List ({planDuration === 'daily' ? activeDay.day : 'Full 7-Day Week'})
+                        Aggregated Grocery Shopping List ({resultDuration === 'daily' ? activeDay.day : 'Full 7-Day Week'})
                       </h3>
                       <p className="grocery-sub">
                         Click items to check off while shopping. All ingredients are cross-checked against your allergy exclusions.
@@ -786,7 +914,7 @@ if (!Number.isFinite(userWeight) ||
             )}
 
             {/* Weekly Days Navigation Bar (If Weekly Plan is selected) */}
-            {planDuration === 'weekly' && (
+            {resultDuration === 'weekly' && (
               <div className="weekly-days-nav-bar">
                 <div className="days-tab-track">
                   {generatedPlan.days.map((dayObj, idx) => (

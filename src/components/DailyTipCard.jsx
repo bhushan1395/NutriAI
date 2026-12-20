@@ -15,7 +15,7 @@ export default function DailyTipCard() {
   };
 
   const handleCopyTip = () => {
-    const textToCopy = `NutriSmart AI Daily Tip: ${tip.title}\n${tip.text}\nAction Step: ${tip.actionableStep}`;
+    const textToCopy = `NutriAI Daily Tip: ${tip.title}\n${tip.text}\nAction Step: ${tip.actionableStep}`;
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -102,7 +102,7 @@ export default function DailyTipCard() {
             <div className="tip-card-footer">
               <span className="tip-footer-hint">
                 <Sparkles size={14} className="text-emerald" />
-                <span>Verified by NutriSmart AI Clinical Nutrition Engine</span>
+                <span>Verified by NutriAI Clinical Nutrition Engine</span>
               </span>
 
               <button

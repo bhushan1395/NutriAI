@@ -44,7 +44,7 @@ export default function FeaturedRecipes({
         <div className="section-header-block text-center">
           <div className="section-pill-tag">
             <Sparkles size={14} className="text-emerald" />
-            <span>Curated by NutriSmart AI</span>
+            <span>Curated by NutriAI</span>
           </div>
           <h2 className="section-main-heading">
             Featured Healthy <span className="gradient-text">Recipes</span>

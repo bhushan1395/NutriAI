@@ -58,3 +58,20 @@ test('Planner records submitted height', () => {
 
   assert.equal(plan.meta.userProfile.height, 181);
 });
+test('Daily planner generates exactly one day', () => {
+  const plan = generatePersonalizedPlan({
+    planDuration: 'daily',
+    goal: 'maintenance'
+  });
+
+  assert.equal(plan.days.length, 1);
+});
+
+test('Weekly planner generates exactly seven days', () => {
+  const plan = generatePersonalizedPlan({
+    planDuration: 'weekly',
+    goal: 'maintenance'
+  });
+
+  assert.equal(plan.days.length, 7);
+});

@@ -21,8 +21,8 @@ export default function Navbar({ activeTab = 'home', onSelectTab, theme = 'light
             </div>
             <div className="brand-text-group">
               <span className="brand-title">
-                NutriSmart <span className="brand-highlight">AI</span>
-              </span>
+  Nutri<span className="brand-highlight">AI</span>
+</span>
               <span className="brand-tagline">Personalized Nutrition Planner</span>
             </div>
           </div>
