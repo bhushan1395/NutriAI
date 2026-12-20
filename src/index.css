@@ -114,3 +114,13 @@ input, select {
 .font-bold { font-weight: 700 !important; }
 .font-semibold { font-weight: 600 !important; }
 .shrink-0 { flex-shrink: 0; }
+/* Disable browser tap highlight */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Preserve keyboard accessibility */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
