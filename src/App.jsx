@@ -1,4 +1,14 @@
+
 import React, { useState, useEffect } from 'react';
+
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate
+} from 'react-router';
+
 import Navbar from './components/Navbar';
 import SharedMealPlan from './components/SharedMealPlan';
 import HeroBanner from './components/HeroBanner';
@@ -10,36 +20,49 @@ import MealPlannerPage from './components/MealPlannerPage';
 import NutritionToolsPage from './components/NutritionToolsPage';
 import NutritionGuide from './components/NutritionGuide';
 import Footer from './components/Footer';
+
 import './App.css';
+
+const tabRoutes = {
+  home: '/',
+  tips: '/daily-tips',
+  recipes: '/recipes',
+  planner: '/meal-planner',
+  tools: '/nutrition-tools',
+  guide: '/nutrition-guide'
+};
+
 export default function App() {
-  const [sharedHash, setSharedHash] = useState(
-  window.location.hash
-);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-const [activeTab, setActiveTab] = useState(
-  window.location.hash.startsWith('#plan=')
+  // Preserve existing shared meal plan links
+  const sharedHash = location.hash;
+  const isSharedPlan = sharedHash.startsWith('#plan=');
+
+  // Identify active navigation tab
+  const currentPath =
+    location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+
+  const activeTab = isSharedPlan
     ? 'shared'
-    : 'home'
-);
-  useEffect(() => {
-  const handleHashChange = () => {
-    const hash = window.location.hash;
-    setSharedHash(hash);
+    : Object.keys(tabRoutes).find(
+        (tab) => tabRoutes[tab] === currentPath
+      ) || 'home';
 
-    if (hash.startsWith('#plan=')) {
-      setActiveTab('shared');
+  // Navigate using existing navbar and footer callbacks
+  const handleSelectTab = (tab) => {
+    if (Object.hasOwn(tabRoutes, tab)) {
+      navigate(tabRoutes[tab]);
     }
   };
 
-  window.addEventListener('hashchange', handleHashChange);
+  // Scroll to top when changing pages
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
 
-  return () => {
-    window.removeEventListener(
-      'hashchange',
-      handleHashChange
-    );
-  };
-}, []);
+  // Preserve existing theme settings
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('nutrismart_theme') || 'light';
   });
@@ -50,66 +73,96 @@ const [activeTab, setActiveTab] = useState(
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) =>
+      prev === 'light' ? 'dark' : 'light'
+    );
   };
 
   return (
     <div className="nutrismart-app" data-theme={theme}>
-      {/* Navbar with Home, Nutrition Guide, Healthy Recipes & Light/Dark Mode Toggle */}
+
       <Navbar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
 
       <main className="main-content-flow">
-        {activeTab === 'shared' && (
-  <SharedMealPlan hash={sharedHash} />
-)}
-        {activeTab === 'home' && (
-          <>
-            {/* 1st Page: Welcome Banner and Introduction */}
-            <HeroBanner onSelectTab={setActiveTab} />
 
-            {/* Daily Healthy Eating Tip Feature */}
-            <DailyTipCard />
+        {isSharedPlan ? (
+          <SharedMealPlan hash={sharedHash} />
+        ) : (
+          <Routes>
 
-            {/* Healthy Recipe Pictures Showcase */}
-            <HealthyRecipesShowcase />
-          </>
+            {/* Home Page */}
+            <Route
+              path="/"
+              element={
+                <>
+                  <HeroBanner
+                    onSelectTab={handleSelectTab}
+                  />
+
+                  <DailyTipCard />
+
+                  <HealthyRecipesShowcase />
+                </>
+              }
+            />
+
+            {/* Daily Tips */}
+            <Route
+              path="/daily-tips"
+              element={<DailyTipsPage />}
+            />
+
+            {/* Healthy Recipes */}
+            <Route
+              path="/recipes"
+              element={<HealthyRecipesPage />}
+            />
+
+            {/* AI Meal Planner */}
+            <Route
+              path="/meal-planner"
+              element={
+                <MealPlannerPage
+                  demoMode={import.meta.env.PROD}
+                />
+              }
+            />
+
+            {/* Nutrition Tools */}
+            <Route
+              path="/nutrition-tools"
+              element={
+                <NutritionToolsPage
+                  onSelectTab={handleSelectTab}
+                  demoMode={import.meta.env.PROD}
+                />
+              }
+            />
+
+            {/* Nutrition Guide */}
+            <Route
+              path="/nutrition-guide"
+              element={<NutritionGuide />}
+            />
+
+            {/* Unknown routes redirect to Home */}
+            <Route
+              path="*"
+              element={<Navigate to="/" replace />}
+            />
+
+          </Routes>
         )}
 
-        {activeTab === 'tips' && (
-          /* 2nd Page: Daily Healthy Eating Tips */
-          <DailyTipsPage />
-        )}
-
-        {activeTab === 'recipes' && (
-          /* 3rd Page: Healthy Recipes */
-          <HealthyRecipesPage />
-        )}
-
-{activeTab === 'planner' && (
-  <MealPlannerPage demoMode={import.meta.env.PROD} />
-)}
-
-        {activeTab === 'tools' && (
-          /* 5th Page: Nutrition Tools (BMI, Calories, 4 Macro Boxes) */
-          <NutritionToolsPage
-  onSelectTab={setActiveTab}
-  demoMode={import.meta.env.PROD}
-/>
-        )}
-
-        {activeTab === 'guide' && (
-          /* 6th Page: Nutrition Guide (Importance of Balanced Diet, Topic Cards, Search & Charts) */
-          <NutritionGuide />
-        )}
       </main>
 
-      {/* Footer */}
-      <Footer onSelectTab={setActiveTab} />
+      <Footer onSelectTab={handleSelectTab} />
+
     </div>
   );
 }
