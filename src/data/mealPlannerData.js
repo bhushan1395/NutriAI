@@ -567,12 +567,13 @@ export function calculateNutritionTargets({
   age = 28,
   gender = 'female',
   weight = 65,
+  height = 168,
   activityLevel = 'moderate',
   goal = 'weight_loss'
 }) {
   const numAge = Math.max(14, Math.min(100, Number(age) || 28));
   const numWeight = Number(weight) || (gender === 'male' ? 76 : 64);
-  const height = gender === 'male' ? 176 : 164; // average cm estimate
+ 
 
   // Mifflin-St Jeor formula
   let bmr;
@@ -671,31 +672,14 @@ function isAllergenSafe(meal, allergies = []) {
 }
 
 // Filter candidate pool
-export function filterCandidateMeals(mealType, dietPref, allergies) {
-  let candidates = masterMealLibrary.filter((m) => m.mealType === mealType);
-
-  // Filter by diet
-  let dietFiltered = candidates.filter((m) => isDietCompatible(m, dietPref));
-  if (dietFiltered.length === 0) {
-    // Fallback if too strict
-    dietFiltered = candidates;
-  }
-
-  // Filter by allergies
-  let safeMeals = dietFiltered.filter((m) => isAllergenSafe(m, allergies));
-
-  // If filter eliminates everything, fall back to meals with least allergen collision
-  if (safeMeals.length === 0) {
-    safeMeals = dietFiltered.filter((m) => {
-      const collisions = (m.allergens || []).filter((a) => allergies.includes(a));
-      return collisions.length <= 1;
-    });
-    if (safeMeals.length === 0) {
-      safeMeals = dietFiltered;
-    }
-  }
-
-  return safeMeals;
+export function filterCandidateMeals(mealType, dietPref, allergies = []) {
+  return masterMealLibrary.filter((meal) => {
+    return (
+      meal.mealType === mealType &&
+      isDietCompatible(meal, dietPref) &&
+      isAllergenSafe(meal, allergies)
+    );
+  });
 }
 
 // Generator: Generates either a single Day or 7-Day Plan
@@ -703,18 +687,40 @@ export function generatePersonalizedPlan({
   age = 28,
   gender = 'female',
   weight = 65,
+  height = 168,
   activityLevel = 'moderate',
   goal = 'weight_loss',
   dietPreference = 'omnivore',
   allergies = [],
-  planDuration = 'daily' // 'daily' or 'weekly'
+  planDuration = 'daily'
 }) {
+  if (
+  !Number.isInteger(Number(age)) ||
+  Number(age) < 18 ||
+  Number(age) > 99 ||
+  !Number.isFinite(Number(height)) ||
+  Number(height) < 100 ||
+  Number(height) > 250 ||
+  !Number.isFinite(Number(weight)) ||
+  Number(weight) < 35 ||
+  Number(weight) > 200
+) {
+  return null;
+}
   const targets = calculateNutritionTargets({ age, gender, weight, activityLevel, goal });
 
   const breakfastPool = filterCandidateMeals('breakfast', dietPreference, allergies);
   const lunchPool = filterCandidateMeals('lunch', dietPreference, allergies);
   const dinnerPool = filterCandidateMeals('dinner', dietPreference, allergies);
   const snackPool = filterCandidateMeals('snack', dietPreference, allergies);
+  if (
+  breakfastPool.length === 0 ||
+  lunchPool.length === 0 ||
+  dinnerPool.length === 0 ||
+  snackPool.length === 0
+) {
+  return null;
+}
 
   const getMealByIndex = (pool, index) => {
     return pool[index % pool.length];
@@ -772,6 +778,7 @@ export function generatePersonalizedPlan({
         age,
         gender,
         weight,
+        height,
         activityLevel,
         goal,
         dietPreference,
@@ -785,14 +792,31 @@ export function generatePersonalizedPlan({
 }
 
 // Swaps a single meal for an alternate candidate
-export function getAlternateMeal(currentMealId, mealType, dietPreference, allergies) {
-  const candidates = filterCandidateMeals(mealType, dietPreference, allergies);
-  const alternatives = candidates.filter((m) => m.id !== currentMealId);
-  if (alternatives.length > 0) {
-    const randomIdx = Math.floor(Math.random() * alternatives.length);
-    return alternatives[randomIdx];
+export function getAlternateMeal(
+  currentMealId,
+  mealType,
+  dietPreference,
+  allergies
+) {
+  const candidates = filterCandidateMeals(
+    mealType,
+    dietPreference,
+    allergies
+  );
+
+  const alternatives = candidates.filter(
+    (meal) => meal.id !== currentMealId
+  );
+
+  if (alternatives.length === 0) {
+    return null;
   }
-  return candidates[0] || masterMealLibrary[0];
+
+  const randomIdx = Math.floor(
+    Math.random() * alternatives.length
+  );
+
+  return alternatives[randomIdx];
 }
 
 // Aggregates smart grocery shopping list from meals

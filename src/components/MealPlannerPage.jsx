@@ -34,6 +34,7 @@ export default function MealPlannerPage() {
   const [age, setAge] = useState('28');
   const [gender, setGender] = useState('female');
   const [weight, setWeight] = useState('65');
+  const [height, setHeight] = useState('168');
   const [activityLevel, setActivityLevel] = useState('moderate');
   const [selectedGoal, setSelectedGoal] = useState('weight_loss');
   const [dietPreference, setDietPreference] = useState('omnivore');
@@ -77,6 +78,30 @@ export default function MealPlannerPage() {
   // Generate Plan with AI simulation steps
   const handleGenerate = (e) => {
     if (e) e.preventDefault();
+    const userAge = Number(age);
+const userHeight = Number(height);
+const userWeight = Number(weight);
+
+if (!Number.isInteger(userAge) ||
+    userAge < 18 || userAge > 99) {
+  alert('This planner is intended for adults aged 18–99.');
+  setGeneratedPlan(null);
+  return;
+}
+
+if (!Number.isFinite(userHeight) ||
+    userHeight < 100 || userHeight > 250) {
+  alert('Please enter a valid height in centimeters.');
+  setGeneratedPlan(null);
+  return;
+}
+
+if (!Number.isFinite(userWeight) ||
+    userWeight < 35 || userWeight > 200) {
+  alert('Weight is outside the supported input range.');
+  setGeneratedPlan(null);
+  return;
+}
     setIsGenerating(true);
     setGenerationStep(0);
 
@@ -105,6 +130,13 @@ export default function MealPlannerPage() {
           planDuration
         });
         setGeneratedPlan(newPlan);
+        if (!newPlan) {
+          setIsGenerating(false);
+          alert(
+            'No compatible meal plan found for the selected preferences.'
+          );
+          return;
+        }
         setSelectedDayIndex(0);
         setIsGenerating(false);
 
@@ -122,7 +154,19 @@ export default function MealPlannerPage() {
   const handleSwapMeal = (dayIdx, mealKey) => {
     if (!generatedPlan) return;
     const currentMeal = generatedPlan.days[dayIdx].meals[mealKey];
-    const newMeal = getAlternateMeal(currentMeal.id, mealKey, dietPreference, selectedAllergies);
+    const profile = generatedPlan.meta.userProfile;
+
+    const newMeal = getAlternateMeal(
+      currentMeal.id,
+      mealKey,
+      profile.dietPreference,
+      profile.allergies
+    );
+
+    if (!newMeal) {
+      alert('No compatible alternative meal available.');
+      return;
+    }
 
     setGeneratedPlan((prev) => {
       const updatedDays = [...prev.days];
@@ -245,14 +289,14 @@ export default function MealPlannerPage() {
                 <div className="card-badge-row">
                   <span className="input-group-badge">1. Personal Profile</span>
                 </div>
-                
+
                 <div className="form-controls-vertical">
                   {/* Age & Weight Inputs (Manual Typing - No Arrows) */}
                   <div className="age-weight-inputs-grid">
                     <div className="single-field-wrap">
                       <label className="field-label" htmlFor="age-input">
                         <span>Age</span>
-                        <span className="field-hint">Years (14 - 99)</span>
+                        <span className="field-hint">Years (18 - 99)</span>
                       </label>
                       <div className="manual-input-box">
                         <input
@@ -303,7 +347,28 @@ export default function MealPlannerPage() {
                       </div>
                     </div>
                   </div>
+                  {/* Height Input */}
+                  <div className="single-field-wrap">
+                    <label className="field-label" htmlFor="height-input">
+                      <span>Height</span>
+                      <span className="field-hint">Centimeters</span>
+                    </label>
 
+                    <div className="manual-input-box">
+                      <input
+                        id="height-input"
+                        type="number"
+                        min="100"
+                        max="250"
+                        value={height}
+                        required
+                        onChange={(e) => setHeight(e.target.value)}
+                        className="styled-manual-input"
+                      />
+
+                      <span className="input-suffix">cm</span>
+                    </div>
+                  </div>
                   {/* Gender Selector */}
                   <div className="single-field-wrap">
                     <label className="field-label">
