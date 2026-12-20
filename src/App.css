@@ -5971,3 +5971,100 @@ input[type=number] {
   transform: none;
   box-shadow: none;
 }
+/* NutriAI Mobile Responsive Fix */
+@media (max-width: 1100px) {
+
+  .navbar-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .navbar-left-cluster {
+    display: contents;
+  }
+
+  .brand-logo {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .nav-divider {
+    display: none;
+  }
+
+  .navbar-right-cluster {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .desktop-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .desktop-nav .nav-link {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 6px;
+    font-size: 0.8rem;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .nutrismart-app,
+  .main-content-flow,
+  .welcome-banner-container,
+  .hero-split-grid,
+  .hero-text-content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .brand-tagline {
+    font-size: 0.62rem;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+
+  .logo-icon-wrapper {
+    flex-shrink: 0;
+  }
+
+  .hero-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-banner-section {
+    padding: 2.5rem 1rem;
+  }
+
+  .welcome-main-title {
+    font-size: clamp(1.9rem, 7vw, 2.8rem);
+    line-height: 1.2;
+  }
+
+  .welcome-intro-text {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .hero-cta-group {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
