@@ -1,11 +1,13 @@
+
 import React, { useState } from 'react';
 import { Lightbulb, Sparkles, Bookmark, Share2, CheckCircle2, RefreshCw, Search, Heart, Shield } from 'lucide-react';
 import { dailyTips } from '../data/nutritionData';
+import ShareTipModal from './ShareTipModal';
 
 export default function DailyTipsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedId, setCopiedId] = useState(null);
+  const [shareTip, setShareTip] = useState(null);
   const [savedTips, setSavedTips] = useState(() => {
     try {
       const saved = localStorage.getItem('nutrismart_saved_tips');
@@ -29,11 +31,8 @@ export default function DailyTipsPage() {
     }
   };
 
-  const handleCopy = (tip) => {
-    const text = `NutriAI Daily Tip: ${tip.title}\n${tip.text}\nAction Step: ${tip.actionableStep}`;
-    navigator.clipboard.writeText(text);
-    setCopiedId(tip.id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleShare = (tip) => {
+    setShareTip(tip);
   };
 
   const filteredTips = dailyTips.filter((tip) => {
@@ -132,12 +131,13 @@ export default function DailyTipsPage() {
                   <button
                     type="button"
                     className="tip-btn-icon"
-                    onClick={() => handleCopy(tip)}
-                    title="Copy tip"
+                    onClick={() => handleShare(tip)}
+                    title="Share nutrition tip"
                   >
                     <Share2 size={15} />
-                    <span>{copiedId === tip.id ? 'Copied!' : 'Share'}</span>
+                    <span>Share</span>
                   </button>
+
                   <button
                     type="button"
                     className={`tip-btn-icon ${isSaved ? 'saved' : ''}`}
@@ -153,6 +153,15 @@ export default function DailyTipsPage() {
           })}
         </div>
       </div>
+
+      {/* Share Tip Modal */}
+      {shareTip && (
+        <ShareTipModal
+          tip={shareTip}
+          onClose={() => setShareTip(null)}
+        />
+      )}
+
     </div>
   );
 }

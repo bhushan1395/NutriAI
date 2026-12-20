@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Lightbulb, Sparkles, RefreshCw, Bookmark, Share2, CheckCircle2, BookOpen } from 'lucide-react';
 import { dailyTips } from '../data/nutritionData';
+import ShareTipModal from './ShareTipModal';
 
 export default function DailyTipCard() {
   const [currentTipIndex, setCurrentTipIndex] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const tip = dailyTips[currentTipIndex];
 
@@ -14,12 +15,9 @@ export default function DailyTipCard() {
     setIsSaved(false);
   };
 
-  const handleCopyTip = () => {
-    const textToCopy = `NutriAI Daily Tip: ${tip.title}\n${tip.text}\nAction Step: ${tip.actionableStep}`;
-    navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+ const handleShareTip = () => {
+  setShowShareModal(true);
+};
 
   return (
     <section id="daily-tip" className="daily-tip-section">
@@ -54,14 +52,14 @@ export default function DailyTipCard() {
 
               <div className="tip-header-actions">
                 <button
-                  type="button"
-                  className="btn-tip-action"
-                  onClick={handleCopyTip}
-                  title="Copy tip to clipboard"
-                >
-                  <Share2 size={16} />
-                  <span>{copied ? 'Copied!' : 'Share'}</span>
-                </button>
+  type="button"
+  className="btn-tip-action"
+  onClick={handleShareTip}
+  title="Share nutrition tip"
+>
+  <Share2 size={16} />
+  <span>Share</span>
+</button>
                 <button
                   type="button"
                   className={`btn-tip-action ${isSaved ? 'active' : ''}`}
@@ -113,10 +111,18 @@ export default function DailyTipCard() {
                 <RefreshCw size={15} />
                 <span>Shuffle Next Tip</span>
               </button>
-            </div>
+                       </div>
           </div>
         </div>
       </div>
+
+      {showShareModal && (
+        <ShareTipModal
+          tip={tip}
+          onClose={() => setShowShareModal(false)}
+        />
+      )}
+
     </section>
   );
 }
